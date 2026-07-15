@@ -1,7 +1,7 @@
 module dual_port_ram_top #(
     parameter DATA_WIDTH = 8,
-    parameter ADDR_WIDTH = 8,
-    parameter MEM_DEPTH  = 256
+    parameter ADDR_WIDTH = 4,
+    parameter MEM_DEPTH  = 16
 )(
     input  logic                       clk,
     input  logic                       rst_n,
@@ -99,30 +99,28 @@ module dual_port_ram_top #(
     assign portb_dout    = data_b_out;
     assign portb_dout_en = !portb_cs_n && !portb_rd_n && arb_grant_b;
 
-    // Sync reset only for memory — Yosys requires constant async reset values
-    always_ff @(posedge clk_gated) begin
+    // Do not reset the memory array — clearing every word adds a mux per bit
+    // and blows past a single Tiny Tapeout tile. Output regs reset only.
+    always_ff @(posedge clk_gated or negedge rst_n) begin
         if (!rst_n) begin
             data_a_out <= '0;
             data_b_out <= '0;
-            for (int i = 0; i < MEM_DEPTH; i++) begin
-                mem_array[i] <= '0;
-            end
         end else begin
-            if (arb_grant_a && !porta_cs_n) begin
-                if (!porta_wr_n && !write_collision) begin
-                    mem_array[addr_a_q] <= data_a_in;
-                end else if (!porta_rd_n) begin
-                    data_a_out <= mem_array[addr_a_q];
-                end
+            if (arb_grant_a && !porta_cs_n && !porta_rd_n) begin
+                data_a_out <= mem_array[addr_a_q];
             end
+            if (arb_grant_b && !portb_cs_n && !portb_rd_n) begin
+                data_b_out <= mem_array[addr_b_q];
+            end
+        end
+    end
 
-            if (arb_grant_b && !portb_cs_n) begin
-                if (!portb_wr_n && !write_collision) begin
-                    mem_array[addr_b_q] <= data_b_in;
-                end else if (!portb_rd_n) begin
-                    data_b_out <= mem_array[addr_b_q];
-                end
-            end
+    always_ff @(posedge clk_gated) begin
+        if (arb_grant_a && !porta_cs_n && !porta_wr_n && !write_collision) begin
+            mem_array[addr_a_q] <= data_a_in;
+        end
+        if (arb_grant_b && !portb_cs_n && !portb_wr_n && !write_collision) begin
+            mem_array[addr_b_q] <= data_b_in;
         end
     end
 

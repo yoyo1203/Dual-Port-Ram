@@ -6,5 +6,6 @@ module clock_gating (
 );
     // Pass-through for Tiny Tapeout synthesis (custom ICG not required for shuttle)
     assign clk_out = clk_in;
+    wire _unused = clk_en | sleep;
 
 endmodule

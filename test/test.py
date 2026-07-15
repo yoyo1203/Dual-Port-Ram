@@ -89,6 +89,7 @@ async def test_port_a_write_read(dut):
     cocotb.start_soon(Clock(dut.clk, 20, unit="ns").start())
     await reset_dut(dut)
 
+    # Addresses must fit in 4 bits (16-word RAM on 1x1 tile)
     await ram_write(dut, port=0, addr=0x0A, data=0xAB)
     data = await ram_read(dut, port=0, addr=0x0A)
 

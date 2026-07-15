@@ -37,10 +37,10 @@ module tt_um_vedam_dual_port_ram (
     wire       porta_dout_en;
     wire       portb_dout_en;
 
-    // 32x8 on 1x2 — ~60% util; 36x8 failed detailed placement (DPL-0036)
+    // 16x8 on 1x1 — prior 16x8 on 1x2 was ~29% util; drop mem-reset muxes for fit
     dual_port_ram_top #(
-        .ADDR_WIDTH (5),
-        .MEM_DEPTH  (32)
+        .ADDR_WIDTH (4),
+        .MEM_DEPTH  (16)
     ) u_ram (
         .clk             (clk),
         .rst_n           (rst_n),
