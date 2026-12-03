@@ -1,42 +1,35 @@
-![](../../workflows/gds/badge.svg) ![](../../workflows/docs/badge.svg) ![](../../workflows/test/badge.svg) ![](../../workflows/fpga/badge.svg)
+# Dual-Port RAM
 
-# Tiny Tapeout Verilog Project Template
+Veda Mouktika Boddanapalli. Advisor: Professor Juzi Zhao.
 
-- [Read the documentation for project](docs/info.md)
+This repository has two designs. They are not the same memory.
 
-## What is Tiny Tapeout?
+| | 256 x 8 course design | 16 x 8 Tiny Tapeout |
+| --- | --- | --- |
+| Ports | Two independent multiplexed buses | One shared `uio` bus; `PORT_SEL` selects the port |
+| Simultaneous access and collision | Yes, checked in UVM | Cannot be driven on the chip pins |
+| Clock gating | Latch-style gate; off while `sleep_mode` is 0 | Removed |
+| Memory init | Cleared, or set to ones, at reset | Array is not reset |
+| Files | [`course/`](course/) | [`src/`](src/), [`test/`](test/), [`info.yaml`](info.yaml) |
 
-Tiny Tapeout is an educational project that aims to make it easier and cheaper than ever to get your digital and analog designs manufactured on a real chip.
+The chip datasheet is in [`docs/info.md`](docs/info.md).
 
-To learn more and get started, visit https://tinytapeout.com.
+**Shuttle:** Tiny Tapeout SKY 26c, mux address 899, pull request 16, commit `636396b` on `main`.
+https://tinytapeout.com/chips/ttsky26c/tt_um_vedam_dual_port_ram
 
-## Set up your Verilog project
+Passing CI is not the same thing as that submission. `main` at `636396b` is the commit that was merged. This branch adds the course sources and the revised report without changing `src/`.
 
-1. Add your Verilog files to the `src` folder.
-2. Edit the [info.yaml](info.yaml) and update information about your project, paying special attention to the `source_files` and `top_module` properties. If you are upgrading an existing Tiny Tapeout project, check out our [online info.yaml migration tool](https://tinytapeout.github.io/tt-yaml-upgrade-tool/).
-3. Edit [docs/info.md](docs/info.md) and add a description of your project.
-4. Adapt the testbench to your design. See [test/README.md](test/README.md) for more information.
+## Revised report and poster
 
-The GitHub action will automatically build the ASIC files using [LibreLane](https://www.zerotoasiccourse.com/terminology/librelane/).
+- [Final project report (PDF)](course/deliverables/Final_Project_Report.pdf)
+- [Final project report (Word)](course/deliverables/Final_Project_Report.docx)
+- [Poster (PDF)](course/deliverables/Dual_Port_RAM_Poster.pdf)
+- [Poster (PowerPoint)](course/deliverables/Dual_Port_RAM_Poster.pptx)
 
-## Enable GitHub actions to build the results page
+How to rebuild and how to rerun VCS, Vivado, OpenLane, and cocotb is in [`course/README.md`](course/README.md).
 
-- [Enabling GitHub Pages](https://tinytapeout.com/faq/#my-github-action-is-failing-on-the-pages-part)
+## This semester
 
-## Resources
+Joint May delivery (with Meghana Nayasinganahalli Madhukumar): 256 x 8 RTL, UVM, OpenLane.
 
-- [FAQ](https://tinytapeout.com/faq/)
-- [Digital design lessons](https://tinytapeout.com/digital_design/)
-- [Learn how semiconductors work](https://tinytapeout.com/siliwiz/)
-- [Join the community](https://tinytapeout.com/discord)
-- [Build your design locally](https://www.tinytapeout.com/guides/local-hardening/)
-
-## What next?
-
-- [Submit your design to the next shuttle](https://app.tinytapeout.com/).
-- Edit [this README](README.md) and explain your design, how it works, and how to test it.
-- Share your project on your social network of choice:
-  - LinkedIn [#tinytapeout](https://www.linkedin.com/search/results/content/?keywords=%23tinytapeout) [@TinyTapeout](https://www.linkedin.com/company/100708654/)
-  - Mastodon [#tinytapeout](https://chaos.social/tags/tinytapeout) [@matthewvenn](https://chaos.social/@matthewvenn)
-  - X (formerly Twitter) [#tinytapeout](https://twitter.com/hashtag/tinytapeout) [@tinytapeout](https://twitter.com/tinytapeout)
-  - Bluesky [@tinytapeout.com](https://bsky.app/profile/tinytapeout.com)
+Added after that, by the author: Vivado synthesis, the 16 x 8 wrapper and cocotb tests, the GDS iterations on `main`, the shuttle submission, the clock-gating power comparison, and the revised report and poster.
