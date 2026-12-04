@@ -21,7 +21,7 @@ Datasheet: https://tinytapeout.com/chips/ttsky26c/tt_um_vedam_dual_port_ram
 
 - **256 x 8, VCS UVM.** `random_test`: 0 scoreboard errors, 93.33% functional coverage (`sim.log`). `collision_test`: 10 collisions, 0 errors (`coll.log`). Line/branch/toggle percentages were collected into a coverage database and were **not** extracted. `sleep_mode` and `retention_mode` stay 0, so those branches are uncovered. `directed_test` is coded; its log is not archived.
 - **16 x 8, cocotb.** Four tests: Port A write/read, Port B write/read, sequential independence, idle collision-low. Same tests passed gate-level in CI. Collision, sleep, and retention are not tested on this design.
-- **Power.** OpenLane typical-corner vectorless total is **9.97 mW**. On the random-test VCD the gated clock matches the free clock (0% saving). Scaling the 3.42 mW sequential share by chip-select activity on that same trace gives **8.26 mW (17% lower)** if the gate had been enabled. This is an estimate, not a second place-and-route run.
+- **Power.** Low power is a design objective, not a validated result. The OpenLane vectorless total is **9.97 mW** (sequential 3.42 mW, combinational 6.55 mW). On the random-test VCD the gate is off, so sequential and total power are unchanged. An activity-based estimate, not a second power run, scales only the sequential share: chip-select gating on that trace would cut sequential power by about **50%** (to 1.71 mW) and total power by about **17%** (to 8.26 mW).
 
 ## Who did what
 
@@ -70,7 +70,7 @@ powershell -File word_export.ps1
 powershell -File ppt_export.ps1
 ```
 
-## Still open (plan for the Friday meeting)
+## Future work (not yet done)
 
 1. Re-run OpenLane twice (gate enabled vs tied off) with one activity file.
 2. Fix the clock-gate enable so sleep does not block an active chip select, then add a sleep test.
